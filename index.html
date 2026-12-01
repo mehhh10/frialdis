@@ -30,6 +30,7 @@ header{position:sticky;top:0;z-index:5;background:var(--navy);color:#fff;padding
 .chips::-webkit-scrollbar{display:none}
 .chip{flex:none;border:none;border-radius:20px;padding:7px 12px;background:var(--navy2);color:#fff;font:600 13px Inter,sans-serif}
 .chip.on{background:var(--orange)}
+#chips2:empty{display:none}#chips2:not(:empty)+#chips{margin-top:8px}.chip.t{background:#fff;color:var(--navy);border:1px solid var(--navy2)}.chip.t.on{background:var(--navy2);color:#fff}.chip b{opacity:.7;font-weight:700}
 main{padding:14px 14px 96px;max-width:720px;margin:0 auto}
 .grp{display:flex;align-items:center;gap:8px;margin:18px 2px 8px;font-size:13px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.03em}
 .grp:first-child{margin-top:4px}
@@ -95,6 +96,7 @@ nav button.on:after{content:"";position:absolute;bottom:-6px;width:28px;height:3
     <button class="ib" id="br" aria-label="Actualizar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 11-2.3-5.7"/><path d="M20 4v5h-5"/></svg></button>
   </div>
   <input id="q" type="search" placeholder="Tractora, remolque, chófer…" aria-label="Buscar">
+  <div class="chips" id="chips2"></div>
   <div class="chips" id="chips"></div>
 </header>
 <main id="main"><div class="load">Cargando datos…</div></main>
@@ -102,20 +104,20 @@ nav button.on:after{content:"";position:absolute;bottom:-6px;width:28px;height:3
 <div class="sheet" id="sheet"><div class="panel" id="panel"></div></div>
 
 <script>
-var D=null, TAB='bord', FILTER='', Q='';
+var D=null, TAB='bord', FILTER='', TFILTER='', Q='';
 var LANG=(function(){try{return localStorage.getItem('frialdis_lang')||'es'}catch(e){return 'es'}})();
 var TXT={
-es:{loading:'Cargando…',loadingData:'Cargando datos…',search:'Buscar',refresh:'Actualizar',ph:'Tractora, remolque, chófer…',updating:'Actualizando…',updated:'Actualizado ',offline:'Sin conexión · datos del ',noconn:'Sin conexión',code:'Código de acceso',codeMsg:'Introduce el código facilitado por Mehdi',ok:'Validar',none:'Sin resultados',all:'Todos',nodriver:'Sin chófer',today:'Hoy',dplus:'D+',trailer:'Remolque ',availOn:'Disp. el ',back:'Regreso ',tomorrow:'Mañana ',day:'Día',avail:'Disp.',loads:'Cargas',bal:'Saldo',close:'Cerrar',lang:'Idioma',
+es:{loading:'Cargando…',loadingData:'Cargando datos…',search:'Buscar',refresh:'Actualizar',ph:'Tractora, remolque, chófer…',updating:'Actualizando…',updated:'Actualizado ',offline:'Sin conexión · datos del ',noconn:'Sin conexión',code:'Código de acceso',codeMsg:'Introduce el código facilitado por Mehdi',ok:'Validar',none:'Sin resultados',all:'Todos',allTypes:'Todos los tipos',nodriver:'Sin chófer',today:'Hoy',dplus:'D+',trailer:'Remolque ',availOn:'Disp. el ',back:'Regreso ',tomorrow:'Mañana ',day:'Día',avail:'Disp.',loads:'Cargas',bal:'Saldo',close:'Cerrar',lang:'Idioma',
  tabs:{bord:['Panel','Panel'],accueil:['Inicio','Inicio'],remorques:['Remolques','Remolques'],tracteurs:['Tractoras','Tractoras'],alertes:['Alertas','Alertas'],planning:['Planning','Planning 7 días']},
  lbl:{Tracteur:'Tractora',Chauffeur:'Chófer',Situation:'Situación',DisponibleLe:'Disponible el',RetourEspagne:'Regreso de España',Remorque:'Remolque',Explication:'Explicación',J0:'Hoy',J1:'D+1',J2:'D+2',J3:'D+3',J4:'D+4',Type:'Tipo',Client:'Cliente',Douane:'Aduana',Correction:'Corrección',Categorie:'Categoría',Element:'Elemento',Detail:'Detalle',Info:'Info',Valeur:'Valor'}},
-fr:{loading:'Chargement…',loadingData:'Chargement des données…',search:'Rechercher',refresh:'Actualiser',ph:'Tracteur, remorque, chauffeur…',updating:'Actualisation…',updated:'Mis à jour ',offline:'Hors ligne · données du ',noconn:'Pas de connexion',code:"Code d'accès",codeMsg:'Saisis le code fourni par Mehdi',ok:'Valider',none:'Aucun résultat',all:'Tous',nodriver:'Sans chauffeur',today:'Auj.',dplus:'J+',trailer:'Remorque ',availOn:'Dispo le ',back:'Retour ',tomorrow:'Demain ',day:'Jour',avail:'Dispo',loads:'Charg.',bal:'Solde',close:'Fermer',lang:'Langue',
+fr:{loading:'Chargement…',loadingData:'Chargement des données…',search:'Rechercher',refresh:'Actualiser',ph:'Tracteur, remorque, chauffeur…',updating:'Actualisation…',updated:'Mis à jour ',offline:'Hors ligne · données du ',noconn:'Pas de connexion',code:"Code d'accès",codeMsg:'Saisis le code fourni par Mehdi',ok:'Valider',none:'Aucun résultat',all:'Tous',allTypes:'Tous les types',nodriver:'Sans chauffeur',today:'Auj.',dplus:'J+',trailer:'Remorque ',availOn:'Dispo le ',back:'Retour ',tomorrow:'Demain ',day:'Jour',avail:'Dispo',loads:'Charg.',bal:'Solde',close:'Fermer',lang:'Langue',
  tabs:{bord:['Bord','Tableau de bord'],accueil:['Accueil','Accueil'],remorques:['Remorques','Remorques'],tracteurs:['Tracteurs','Tracteurs'],alertes:['Alertes','Alertes'],planning:['Planning','Planning 7 jours']},
  lbl:{DisponibleLe:'Disponible le',RetourEspagne:"Retour d'Espagne",Categorie:'Catégorie',Element:'Élément',Detail:'Détail',Valeur:'Valeur'}}};
 function t(k){return TXT[LANG][k]}
 function setLang(l){LANG=l;try{localStorage.setItem('frialdis_lang',l)}catch(e){}document.documentElement.lang=l;
  document.getElementById('bl').textContent=l=='es'?'FR':'ES';
  document.getElementById('bq').setAttribute('aria-label',t('search'));document.getElementById('br').setAttribute('aria-label',t('refresh'));
- document.getElementById('q').placeholder=t('ph');FILTER='';D=null;
+ document.getElementById('q').placeholder=t('ph');FILTER='';TFILTER='';D=null;
  try{var c=JSON.parse(localStorage.getItem('frialdis_cache_'+l));if(c){D=c;render()}}catch(e){}
  if(!D)document.getElementById('main').innerHTML='<div class="load">'+t('loadingData')+'</div>';
  load(false)}
@@ -160,7 +162,7 @@ if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
 
 function nav(){var n=document.getElementById('nav');var al=D?D.alertes.length:0;
  n.innerHTML=TABSf().map(function(t){return '<button data-t="'+t[0]+'" class="'+(TAB==t[0]?'on':'')+'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+ICON[t[0]]+'</svg>'+t[1]+(t[0]=='alertes'&&al?'<span class="badge">'+al+'</span>':'')+'</button>'}).join('');
- [].forEach.call(n.querySelectorAll('button'),function(b){b.onclick=function(){TAB=b.dataset.t;FILTER='';window.scrollTo(0,0);render()}})}
+ [].forEach.call(n.querySelectorAll('button'),function(b){b.onclick=function(){TAB=b.dataset.t;FILTER='';TFILTER='';window.scrollTo(0,0);render()}})}
 
 function chips(list,key){var c=document.getElementById('chips');if(!list){c.innerHTML='';return}
  var cats=group(list,key).map(function(g){return g[0]});
@@ -171,14 +173,18 @@ function render(){if(!D)return;nav();
  var tb=TABSf().filter(function(x){return x[0]==TAB})[0];
  document.getElementById('title').textContent=tb[2];
  document.getElementById('sub').textContent=t('updated')+D.updated;
- var m=document.getElementById('main'),h='';
+ var m=document.getElementById('main'),h='';if(TAB!='remorques')document.getElementById('chips2').innerHTML='';
  if(TAB=='tracteurs')h=vTracteurs();else if(TAB=='remorques')h=vRemorques();else if(TAB=='alertes')h=vAlertes();
  else if(TAB=='planning')h=vPlanning();else if(TAB=='accueil')h=vAccueil();else h=vBord();
  m.innerHTML=h||'<div class="empty">'+t('none')+'</div>';
  [].forEach.call(m.querySelectorAll('[data-i]'),function(el){el.onclick=function(){detail(el.dataset.k,+el.dataset.i)}})}
 
-function listView(key,groupKey,cardFn){var all=D[key];chips(all,groupKey);
- var l=all.map(function(o,i){o._i=i;return o}).filter(function(o){return(!FILTER||o[groupKey]==FILTER)&&match(o)});
+function typeChips(list){var c=document.getElementById('chips2'),n={},order=[];
+ list.forEach(function(o){var k=o.Type||'—';if(!(k in n)){n[k]=0;order.push(k)}n[k]++});
+ c.innerHTML=[''].concat(order).map(function(v){return '<button class="chip t'+(TFILTER==v?' on':'')+'" data-v="'+esc(v)+'">'+esc(v||t('allTypes'))+' <b>'+(v?n[v]:list.length)+'</b></button>'}).join('');
+ [].forEach.call(c.querySelectorAll('.chip'),function(b){b.onclick=function(){TFILTER=b.dataset.v;FILTER='';render()}})}
+function listView(key,groupKey,cardFn,pre){var all=D[key];if(pre)all=all.filter(pre);chips(all,groupKey);
+ var l=all.map(function(o){o._i=D[key].indexOf(o);return o}).filter(function(o){return(!FILTER||o[groupKey]==FILTER)&&match(o)});
  return group(l,groupKey).map(function(g){return '<div class="grp"><span>'+esc(clean(g[0])||g[0])+'</span><span class="cnt">'+g[1].length+'</span></div>'+g[1].map(cardFn).join('')}).join('')}
 
 function vTracteurs(){return listView('tracteurs','Situation',function(o){
@@ -188,10 +194,10 @@ function vTracteurs(){return listView('tracteurs','Situation',function(o){
  '<div class="tags">'+(o.Remorque?'<span class="tag">'+t('trailer')+esc(o.Remorque)+'</span>':'')+(o.DisponibleLe?'<span class="tag">'+t('availOn')+esc(o.DisponibleLe)+'</span>':'')+(o.RetourEspagne?'<span class="tag">'+t('back')+esc(o.RetourEspagne)+'</span>':'')+'</div>'+
  '<div class="days">'+days+'</div></div>'})}
 
-function vRemorques(){return listView('remorques','Situation',function(o){
+function vRemorques(){typeChips(D.remorques);return listView('remorques','Situation',function(o){
  return '<div class="card" data-k="remorques" data-i="'+o._i+'"><div class="row"><div><div class="t1">'+esc(o.Remorque)+'</div><div class="t2">'+esc(o.Type)+(o.Client?' · '+esc(o.Client):'')+'</div></div><span class="pill '+tone(o.Situation)+'">'+esc(o.Situation)+'</span></div>'+
  ((o.DisponibleLe||o.Douane||o.RetourEspagne)?'<div class="tags">'+(o.DisponibleLe?'<span class="tag">'+t('availOn')+esc(o.DisponibleLe)+'</span>':'')+(o.Douane?'<span class="tag">'+esc(o.Douane)+'</span>':'')+(o.RetourEspagne?'<span class="tag">'+t('back')+esc(o.RetourEspagne)+'</span>':'')+'</div>':'')+
- (o.Correction?'<div class="t3">✏ '+esc(o.Correction)+'</div>':'')+'</div>'})}
+ (o.Correction?'<div class="t3">✏ '+esc(o.Correction)+'</div>':'')+'</div>'},function(o){return !TFILTER||(o.Type||'—')==TFILTER})}
 
 function vAlertes(){return listView('alertes','Categorie',function(o){
  return '<div class="card" data-k="alertes" data-i="'+o._i+'"><div class="row"><div class="t1">'+esc(o.Element)+'</div><span class="pill c-n">'+esc(o.Valeur)+'</span></div><div class="t2" style="color:var(--r);font-weight:600">'+esc(o.Detail)+'</div>'+(o.Info?'<div class="t3">'+esc(o.Info)+'</div>':'')+'</div>'})}
