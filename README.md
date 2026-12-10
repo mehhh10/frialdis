@@ -57,6 +57,39 @@ Un système qui lit automatiquement la planification, applique les **règles ré
 - **Données** : moteur de règles métier sur Google Sheets, mis à jour en continu
 - **Hébergement** : GitHub Pages
 
+## 🧱 Architecture
+
+```
+TRANSPORTE2026 (planification)  ──►  Google Sheets : moteur de règles métier
+                                              │  onglets app_* (statuts calculés)
+                                              ▼
+                                   API Google Apps Script (JSON, code d'accès, cache 60 s, FR/ES)
+                                              │
+                                              ▼
+                                   PWA (GitHub Pages) – Android / iPhone / PC, hors ligne
+```
+
+## 📂 Structure du projet
+
+```
+├── index.html            Structure de la page
+├── css/app.css           Styles (charte FRIALDIS, mobile d'abord)
+├── js/
+│   ├── i18n.js           Textes FR / ES et changement de langue
+│   ├── utils.js          Icônes, couleurs par statut, recherche, regroupement
+│   ├── api.js            Appel de l'API, code d'accès, cache hors ligne
+│   ├── views.js          Écrans : Panel, Inicio, Remorques, Tracteurs, Alertes, Planning
+│   └── app.js            Démarrage et événements
+├── sw.js                 Service worker (mode hors ligne)
+├── manifest.webmanifest  Installation comme application
+└── apps-script/          Code serveur Google Apps Script
+    ├── Code.gs           API JSON lue par l'application
+    ├── Couleurs.gs       Lecture des couleurs de la planification (toutes les 5 min)
+    └── Signalement.gs    Suivi des retards signalés aux clients
+```
+
+> Les identifiants des fichiers et le code d'accès ne sont pas dans le code : ils sont stockés dans les propriétés du script Apps Script (`FILE_ID`, `ES_ID`, `API_KEY`).
+
 ## 🗺 Feuille de route
 
 - [x] Tableau de bord, tracteurs, remorques, alertes, planning
